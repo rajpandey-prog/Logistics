@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alaan · Logistics Sector Deep-Dive</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --pu:#3D1FAB;--pu-mid:#6B4FE0;--pu-bg:#EEE9FF;--pu-bdr:#C8B8F8;
+  --bl:#2554D4;--bl-bg:#E8EFFF;--bl-bdr:#AABFF5;
+  --li:#B8A6F5;--li-bg:#F4F0FF;--li-bdr:#D6CAFF;
+  --am:#9A5A00;--am-bg:#FEF3DC;--am-bdr:#F5CC7F;
+  --rd:#991B1B;--rd-bg:#FEF2F2;--rd-bdr:#FECACA;
+  --gr:#065F46;--gr-bg:#ECFDF5;--gr-bdr:#A7F3D0;
+  --ink:#0D0A1E;--ink2:#3A3558;--ink3:#7A748F;--ink4:#B5B0C8;
+  --bg:#F5F4FA;--white:#fff;--bdr:#E2DDEF;
+  --f:'DM Sans',system-ui,sans-serif;--fm:'DM Mono',monospace;
+  --r:10px;--rlg:18px;
+}
+html{scroll-behavior:smooth;}
+body{font-family:var(--f);background:var(--bg);color:var(--ink);line-height:1.6;font-size:14px;}
+
+/* NAV */
+nav{background:var(--pu);padding:0 40px;position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,.08);}
+.nav-inner{max-width:1100px;margin:0 auto;height:50px;display:flex;align-items:center;justify-content:space-between;}
+.nav-logo{font-weight:500;font-size:14px;color:#fff;letter-spacing:.04em;display:flex;align-items:center;gap:10px;}
+.nav-logo-chip{font-size:10px;font-family:var(--fm);padding:2px 8px;border-radius:20px;background:rgba(255,255,255,.15);color:rgba(255,255,255,.8);letter-spacing:.04em;}
+.nav-tabs{display:flex;gap:2px;}
+.ntab{font-size:11px;font-family:var(--fm);padding:5px 14px;border-radius:20px;color:rgba(255,255,255,.5);cursor:pointer;border:none;background:none;text-transform:uppercase;letter-spacing:.06em;transition:all .15s;}
+.ntab:hover,.ntab.on{background:rgba(255,255,255,.14);color:#fff;}
+
+/* HERO */
+.hero{background:var(--pu);padding:52px 40px 64px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%239B80F5' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");}
+.hero::after{content:'';position:absolute;top:-100px;right:-60px;width:440px;height:440px;border-radius:50%;background:radial-gradient(circle,rgba(107,79,224,.4) 0%,transparent 65%);pointer-events:none;}
+.hero-inner{max-width:1100px;margin:0 auto;position:relative;}
+.hero-eye{font-size:10px;font-family:var(--fm);letter-spacing:.12em;text-transform:uppercase;color:var(--li);margin-bottom:12px;}
+.hero-title{font-size:clamp(26px,4.5vw,48px);font-weight:500;color:#fff;line-height:1.1;margin-bottom:12px;max-width:660px;}
+.hero-title em{color:var(--li);font-style:normal;}
+.hero-sub{font-size:13.5px;color:rgba(255,255,255,.6);max-width:500px;line-height:1.7;margin-bottom:28px;}
+.hero-stats{display:flex;gap:2px;flex-wrap:wrap;}
+.hstat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);padding:13px 18px;}
+.hstat-v{font-size:22px;font-weight:500;color:#fff;line-height:1;margin-bottom:3px;}
+.hstat-v.li{color:var(--li);}
+.hstat-l{font-size:10px;font-family:var(--fm);color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.06em;}
+
+/* LAYOUT */
+.wrap{max-width:1100px;margin:0 auto;padding:0 40px 80px;}
+.section{margin-top:60px;}
+.sec-eye{font-size:10px;font-family:var(--fm);letter-spacing:.12em;text-transform:uppercase;color:var(--pu-mid);margin-bottom:6px;}
+.sec-title{font-size:22px;font-weight:500;color:var(--ink);margin-bottom:4px;}
+.sec-sub{font-size:13px;color:var(--ink3);line-height:1.65;max-width:580px;margin-bottom:24px;}
+.rule{height:1px;background:var(--bdr);margin:24px 0;}
+
+/* CALLOUT */
+.callout{border-radius:var(--r);padding:14px 18px;font-size:13px;line-height:1.7;margin:14px 0;border-left:3px solid;}
+.callout.pu{background:var(--pu-bg);border-color:var(--pu);color:var(--ink2);}
+.callout.bl{background:var(--bl-bg);border-color:var(--bl);color:var(--ink2);}
+.callout.am{background:var(--am-bg);border-color:var(--am);color:var(--ink2);}
+.callout.rd{background:var(--rd-bg);border-color:var(--rd);color:var(--ink2);}
+.callout.gr{background:var(--gr-bg);border-color:var(--gr);color:var(--ink2);}
+.callout strong{color:var(--ink);font-weight:500;}
+
+/* BADGE */
+.bdg{font-size:10px;font-family:var(--fm);padding:3px 9px;border-radius:20px;letter-spacing:.03em;white-space:nowrap;display:inline-block;}
+.b-pu{background:var(--pu-bg);color:var(--pu);}
+.b-bl{background:var(--bl-bg);color:var(--bl);}
+.b-li{background:var(--li-bg);color:var(--pu-mid);}
+.b-am{background:var(--am-bg);color:var(--am);}
+.b-rd{background:var(--rd-bg);color:var(--rd);}
+.b-gr{background:var(--gr-bg);color:var(--gr);}
+
+/* METRIC CARDS */
+.mg4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0;}
+.mg3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0;}
+.mg2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0;}
+.mc{background:var(--white);border:1px solid var(--bdr);border-radius:var(--r);padding:14px 16px;}
+.mc.pu{background:var(--pu-bg);border-color:var(--pu-bdr);}
+.mc.bl{background:var(--bl-bg);border-color:var(--bl-bdr);}
+.mc.li{background:var(--li-bg);border-color:var(--li-bdr);}
+.mc.dark{background:var(--pu);border-color:var(--pu);}
+.mc-l{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink4);margin-bottom:6px;font-family:var(--fm);}
+.mc.dark .mc-l{color:rgba(255,255,255,.5);}
+.mc-v{font-size:22px;font-weight:500;color:var(--ink);}
+.mc-v.pu{color:var(--pu);}
+.mc-v.bl{color:var(--bl);}
+.mc.dark .mc-v{color:#fff;}
+.mc-s{font-size:11px;color:var(--ink4);margin-top:4px;}
+.mc.dark .mc-s{color:rgba(255,255,255,.5);}
+
+/* COMPANY TYPE CARDS */
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0;}
+.type-card{background:var(--white);border:1px solid var(--bdr);border-radius:var(--rlg);overflow:hidden;}
+.tc-top{padding:20px 20px 16px;border-bottom:1px solid var(--bdr);}
+.tc-top.pu{background:linear-gradient(135deg,var(--pu) 0%,var(--pu-mid) 100%);}
+.tc-top.bl{background:linear-gradient(135deg,var(--bl) 0%,#4F7AE8 100%);}
+.tc-top.li{background:linear-gradient(135deg,var(--pu-mid) 0%,var(--li) 100%);}
+.tc-icon{font-size:28px;margin-bottom:10px;}
+.tc-name{font-size:16px;font-weight:500;color:#fff;margin-bottom:2px;}
+.tc-sub{font-size:11.5px;color:rgba(255,255,255,.6);}
+.tc-body{padding:16px 20px;}
+.tc-row{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--bdr);font-size:12px;}
+.tc-row:last-child{border:none;padding-bottom:0;}
+.tc-label{color:var(--ink3);}
+.tc-val{font-weight:500;color:var(--ink);font-family:var(--fm);font-size:12px;}
+.tc-examples{margin-top:10px;}
+.tc-ex-label{font-size:9px;font-family:var(--fm);text-transform:uppercase;letter-spacing:.08em;color:var(--ink4);margin-bottom:5px;}
+.tc-ex-list{font-size:11.5px;color:var(--ink3);line-height:1.65;}
+
+/* BAR ROWS */
+.bar-rows{display:flex;flex-direction:column;gap:8px;}
+.br-row{display:flex;align-items:center;gap:10px;}
+.br-label{font-size:12px;color:var(--ink2);width:200px;flex-shrink:0;}
+.br-wrap{flex:1;background:var(--bg);border-radius:3px;height:6px;overflow:hidden;}
+.br-fill{height:100%;border-radius:3px;}
+.br-val{font-size:11px;font-family:var(--fm);color:var(--ink4);width:40px;text-align:right;flex-shrink:0;}
+.br-note{font-size:10px;color:var(--ink4);width:80px;text-align:right;flex-shrink:0;}
+
+/* SPEND COMPARISON */
+.spend-compare{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--bdr);border-radius:var(--rlg);overflow:hidden;background:var(--white);}
+.sc-col{padding:20px 22px;}
+.sc-col:first-child{border-right:1px solid var(--bdr);}
+.sc-head{font-size:12px;font-weight:500;padding:4px 10px;border-radius:20px;margin-bottom:14px;display:inline-flex;align-items:center;gap:6px;}
+.sc-head.mature{background:var(--gr-bg);color:var(--gr);}
+.sc-head.early{background:var(--rd-bg);color:var(--rd);}
+.sc-mcc{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--bdr);}
+.sc-mcc:last-child{border:none;padding-bottom:0;}
+.sc-mcc-name{font-size:12.5px;color:var(--ink2);flex:1;}
+.sc-mcc-pct-wrap{width:100px;height:5px;background:var(--bg);border-radius:3px;overflow:hidden;}
+.sc-mcc-pct{height:100%;border-radius:3px;}
+.sc-mcc-num{font-size:11px;font-family:var(--fm);color:var(--ink4);width:36px;text-align:right;}
+
+/* PERSONA */
+.persona-wrap{display:grid;grid-template-columns:340px 1fr;gap:20px;}
+.persona-card{background:var(--white);border:1px solid var(--bdr);border-radius:var(--rlg);overflow:hidden;height:fit-content;}
+.p-head{padding:22px 22px 18px;}
+.p-head.pu{background:linear-gradient(135deg,var(--pu) 0%,var(--pu-mid) 100%);}
+.p-head.bl{background:linear-gradient(135deg,var(--bl) 0%,#4F7AE8 100%);}
+.p-avatar{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:12px;}
+.p-name{font-size:18px;font-weight:500;color:#fff;margin-bottom:3px;}
+.p-role{font-size:10px;font-family:var(--fm);text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.55);margin-bottom:2px;}
+.p-company{font-size:11.5px;color:rgba(255,255,255,.45);}
+.p-body{padding:16px 20px;}
+.p-sec{margin-bottom:14px;}
+.p-sec:last-child{margin-bottom:0;}
+.p-lbl{font-size:9px;font-family:var(--fm);text-transform:uppercase;letter-spacing:.09em;color:var(--ink4);margin-bottom:5px;}
+.p-text{font-size:12.5px;color:var(--ink2);line-height:1.65;}
+.p-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+
+.persona-right{display:flex;flex-direction:column;gap:14px;}
+.pday{background:var(--white);border:1px solid var(--bdr);border-radius:var(--r);padding:16px 18px;}
+.pday-title{font-size:12px;font-weight:500;color:var(--ink);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.pday-items{display:flex;flex-direction:column;gap:0;}
+.pday-item{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--bdr);font-size:12px;color:var(--ink3);line-height:1.5;}
+.pday-item:last-child{border:none;padding-bottom:0;}
+.pday-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+
+/* PAIN CARDS */
+.pain-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.pain-card{background:var(--white);border:1px solid var(--bdr);border-radius:var(--r);padding:18px;}
+.pain-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;}
+.pain-icon{font-size:24px;flex-shrink:0;}
+.pain-title{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:3px;}
+.pain-source{font-size:10px;font-family:var(--fm);color:var(--ink4);letter-spacing:.03em;}
+.pain-body{font-size:12px;color:var(--ink3);line-height:1.65;margin-bottom:10px;}
+.pain-quote{background:var(--pu-bg);border-left:2px solid var(--pu-bdr);border-radius:0 5px 5px 0;padding:8px 10px;font-size:11.5px;color:var(--ink2);font-style:italic;line-height:1.6;}
+.pain-data{display:flex;gap:14px;margin-top:10px;}
+.pain-stat{text-align:center;}
+.pain-stat-v{font-size:18px;font-weight:500;color:var(--pu);}
+.pain-stat-l{font-size:9px;font-family:var(--fm);color:var(--ink4);text-transform:uppercase;letter-spacing:.06em;margin-top:2px;}
+
+/* SOLUTION FLOW */
+.solution-card{background:var(--white);border:1px solid var(--bdr);border-radius:var(--rlg);overflow:hidden;margin-bottom:14px;}
+.sol-head{padding:16px 20px;border-bottom:1px solid var(--bdr);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;background:var(--bg);}
+.sol-title{font-size:14px;font-weight:500;color:var(--ink);}
+.sol-sub{font-size:12px;color:var(--ink3);margin-top:2px;}
+.sol-body{padding:18px 20px;}
+.sol-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.sol-lbl{font-size:9px;font-family:var(--fm);text-transform:uppercase;letter-spacing:.09em;color:var(--ink4);margin-bottom:8px;}
+
+/* FLOW STEPS */
+.flow-steps{display:flex;gap:0;overflow-x:auto;padding:4px 0 8px;}
+.fstep{flex-shrink:0;min-width:110px;text-align:center;padding:0 5px;}
+.fbox{border:1px solid var(--bdr);border-radius:var(--r);padding:9px 11px;margin-bottom:5px;background:var(--bg);}
+.fbox.hi{background:var(--pu-bg);border-color:var(--pu-bdr);}
+.fbox-n{font-size:9px;font-family:var(--fm);color:var(--ink4);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px;}
+.fbox-t{font-size:11.5px;font-weight:500;color:var(--ink);}
+.fbox-s{font-size:10px;color:var(--ink3);margin-top:2px;}
+.farr{display:flex;align-items:center;padding-top:18px;color:var(--li);font-size:14px;flex-shrink:0;padding:0 2px;padding-top:18px;}
+
+/* PRIORITY TABLE */
+.ptbl{width:100%;border-collapse:collapse;font-size:12.5px;}
+.ptbl th{text-align:left;padding:8px 12px;font-weight:400;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink4);border-bottom:1px solid var(--bdr);font-family:var(--fm);}
+.ptbl td{padding:10px 12px;border-bottom:1px solid var(--bdr);color:var(--ink2);vertical-align:top;}
+.ptbl tr:last-child td{border:none;}
+.ptbl tr:hover td{background:var(--bg);}
+.p-chip{font-size:10px;font-family:var(--fm);padding:3px 10px;border-radius:20px;font-weight:500;white-space:nowrap;}
+.p0{background:var(--rd-bg);color:var(--rd);}
+.p1{background:var(--am-bg);color:var(--am);}
+.p2{background:var(--bl-bg);color:var(--bl);}
+
+/* QUOTE BOX */
+.avoma-q{background:var(--pu-bg);border-left:3px solid var(--pu-bdr);border-radius:0 var(--r) var(--r) 0;padding:10px 14px;font-size:12px;color:var(--ink2);font-style:italic;line-height:1.65;}
+.avoma-q-src{font-size:10px;font-family:var(--fm);color:var(--ink4);margin-top:5px;font-style:normal;}
+
+/* GTV LADDER */
+.ladder{display:flex;flex-direction:column;gap:6px;}
+.rung{display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:var(--r);border:1px solid var(--bdr);background:var(--white);}
+.rung.hi{background:var(--pu-bg);border-color:var(--pu-bdr);}
+.rung-label{font-size:12px;color:var(--ink3);width:90px;flex-shrink:0;}
+.rung.hi .rung-label{color:var(--pu);font-weight:500;}
+.rung-bar{flex:1;background:var(--bg);border-radius:3px;height:7px;overflow:hidden;}
+.rung-fill{height:100%;border-radius:3px;}
+.rung-gtv{font-size:13px;font-weight:500;color:var(--ink);width:90px;text-align:right;flex-shrink:0;font-family:var(--fm);}
+.rung.hi .rung-gtv{color:var(--pu);}
+.rung-meta{font-size:10px;color:var(--ink4);width:130px;text-align:right;flex-shrink:0;}
+
+footer{background:var(--pu);padding:26px 40px;margin-top:70px;}
+.footer-inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;}
+.footer-l{font-size:13px;font-weight:500;color:#fff;}
+.footer-r{font-size:10px;font-family:var(--fm);color:rgba(255,255,255,.3);}
+
+@media(max-width:900px){
+  .wrap,.hero{padding-left:20px;padding-right:20px;}
+  nav .nav-inner{padding:0;}
+  .type-grid,.mg4,.mg3,.mg2,.pain-grid,.sol-grid,.persona-wrap{grid-template-columns:1fr;}
+  .spend-compare{grid-template-columns:1fr;}
+  .sc-col:first-child{border-right:none;border-bottom:1px solid var(--bdr);}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">ALAAN <span class="nav-logo-chip">Logistics Deep-Dive</span></div>
+    <div class="nav-tabs">
+      <button class="ntab on" onclick="goTo('background')">Background</button>
+      <button class="ntab" onclick="goTo('spending')">Spending</button>
+      <button class="ntab" onclick="goTo('persona')">Persona</button>
+      <button class="ntab" onclick="goTo('pain')">Pain Points</button>
+      <button class="ntab" onclick="goTo('solutions')">Solutions</button>
+      <button class="ntab" onclick="goTo('priorities')">P0 / P1</button>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eye">Sector deep-dive · Logistics &amp; Supply Chain</div>
+    <h1 class="hero-title">87 companies.<br><em>AED 13.6M/month.</em><br>Most of it untapped.</h1>
+    <p class="hero-sub">64% of logistics companies are Early or Scaling. Mature companies average AED 245K/month. Early companies average AED 39K. The gap is not intent — it's product depth.</p>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-v">87</div><div class="hstat-l">Total companies</div></div>
+      <div class="hstat"><div class="hstat-v li">AED 13.6M</div><div class="hstat-l">Total monthly GTV</div></div>
+      <div class="hstat"><div class="hstat-v">164K</div><div class="hstat-l">Mean GTV / company</div></div>
+      <div class="hstat"><div class="hstat-v li">41K</div><div class="hstat-l">Median GTV / company</div></div>
+      <div class="hstat"><div class="hstat-v">64%</div><div class="hstat-l">Early or Scaling</div></div>
+      <div class="hstat"><div class="hstat-v li">8.3</div><div class="hstat-l">MCCs · Mature avg</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ─── BACKGROUND ─── -->
+  <div class="section" id="background">
+    <div class="sec-eye">Who they are</div>
+    <h2 class="sec-title">Background — 3 types of logistics company, not one</h2>
+    <p class="sec-sub">"Logistics" in Alaan's base is not a monolithic sector. Three distinct archetypes with different spend patterns, different pain points, and different product needs.</p>
+
+    <div class="type-grid">
+      <div class="type-card">
+        <div class="tc-top pu">
+          <div class="tc-icon">🚢</div>
+          <div class="tc-name">Freight &amp; Shipping</div>
+          <div class="tc-sub">32 companies · largest sub-group</div>
+        </div>
+        <div class="tc-body">
+          <div class="tc-row"><span class="tc-label">Mean GTV</span><span class="tc-val">AED 181K</span></div>
+          <div class="tc-row"><span class="tc-label">Median GTV</span><span class="tc-val">AED 42K</span></div>
+          <div class="tc-row"><span class="tc-label">Mature / Scaling / Early</span><span class="tc-val">7 / 16 / 9</span></div>
+          <div class="tc-row"><span class="tc-label">Avg MCCs used</span><span class="tc-val">4.8</span></div>
+          <div class="tc-examples">
+            <div class="tc-ex-label">Example companies</div>
+            <div class="tc-ex-list">Militzer &amp; Muench, Alpha Star, Elite Express Cargo, Freight Systems DWC, Al Sharqi Shipping, M O N E Shipping, Jeebly, Abreco Freight</div>
+          </div>
+          <div style="margin-top:12px;font-size:12px;color:var(--ink3);line-height:1.6;border-top:1px solid var(--bdr);padding-top:10px;">International cargo, freight forwarding, sea/air freight, customs clearance. Pay carrier platform fees monthly, port charges, customs duties. Finance team is small; transaction volume is large. <strong style="color:var(--ink);">Key trait: freight transactions don't come with receipts — sector reality.</strong></div>
+        </div>
+      </div>
+
+      <div class="type-card">
+        <div class="tc-top bl">
+          <div class="tc-icon">🛵</div>
+          <div class="tc-name">Last-Mile Delivery</div>
+          <div class="tc-sub">7 companies · highest median GTV</div>
+        </div>
+        <div class="tc-body">
+          <div class="tc-row"><span class="tc-label">Mean GTV</span><span class="tc-val">AED 226K</span></div>
+          <div class="tc-row"><span class="tc-label">Median GTV</span><span class="tc-val">AED 194K</span></div>
+          <div class="tc-row"><span class="tc-label">Mature / Scaling / Early</span><span class="tc-val">3 / 1 / 3</span></div>
+          <div class="tc-row"><span class="tc-label">Avg MCCs used</span><span class="tc-val">5.3</span></div>
+          <div class="tc-examples">
+            <div class="tc-ex-label">Example companies</div>
+            <div class="tc-ex-list">Quiqup Delivery, Time Express Parcels, Cheetah Delivery Services, Allied Transport</div>
+          </div>
+          <div style="margin-top:12px;font-size:12px;color:var(--ink3);line-height:1.6;border-top:1px solid var(--bdr);padding-top:10px;">B2C courier networks — drivers on the road all day. Fuel is the single biggest daily expense. Mobile plans for driver coordination. Petty cash for parking and tolls. <strong style="color:var(--ink);">Key trait: drivers are the spend unit — non-tech-savvy, WhatsApp-only.</strong></div>
+        </div>
+      </div>
+
+      <div class="type-card">
+        <div class="tc-top li">
+          <div class="tc-icon">🚛</div>
+          <div class="tc-name">Transport &amp; Fleet</div>
+          <div class="tc-sub">18 companies · most stable spend pattern</div>
+        </div>
+        <div class="tc-body">
+          <div class="tc-row"><span class="tc-label">Mean GTV</span><span class="tc-val">AED 152K</span></div>
+          <div class="tc-row"><span class="tc-label">Median GTV</span><span class="tc-val">AED 60K</span></div>
+          <div class="tc-row"><span class="tc-label">Mature / Scaling / Early</span><span class="tc-val">4 / 9 / 5</span></div>
+          <div class="tc-row"><span class="tc-label">Avg MCCs used</span><span class="tc-val">4.7</span></div>
+          <div class="tc-examples">
+            <div class="tc-ex-label">Example companies</div>
+            <div class="tc-ex-list">Aratrans Transport, L O G X Transport, Suhara Logistics, Transcorp International, Alltrans Freight, KGC Car Service</div>
+          </div>
+          <div style="margin-top:12px;font-size:12px;color:var(--ink3);line-height:1.6;border-top:1px solid var(--bdr);padding-top:10px;">Trucking, warehousing, fleet management. Predictable spend: fuel + depot utilities + vehicle maintenance. Owner often knows fuel bill per day but can't prove it because it runs on cash. <strong style="color:var(--ink);">Key trait: per-vehicle spend tracking is the core need.</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rule"></div>
+    <div class="sec-eye" style="margin-top:0;">What they have in common vs what's different</div>
+    <div class="mg2" style="margin-top:14px;">
+      <div class="mc">
+        <div class="mc-l">What all 3 types share</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+          <div style="display:flex;gap:8px;font-size:12.5px;color:var(--ink2);"><span style="color:var(--gr);font-size:14px;">✓</span> Field staff spending money away from the office every day</div>
+          <div style="display:flex;gap:8px;font-size:12.5px;color:var(--ink2);"><span style="color:var(--gr);font-size:14px;">✓</span> Zero real-time visibility into where spend is going</div>
+          <div style="display:flex;gap:8px;font-size:12.5px;color:var(--ink2);"><span style="color:var(--gr);font-size:14px;">✓</span> ERP integration required (Zoho, Tally, QuickBooks, ERPNext)</div>
+          <div style="display:flex;gap:8px;font-size:12.5px;color:var(--ink2);"><span style="color:var(--gr);font-size:14px;">✓</span> Fuel + Telecom + Utilities = operational necessities</div>
+          <div style="display:flex;gap:8px;font-size:12.5px;color:var(--ink2);"><span style="color:var(--gr);font-size:14px;">✓</span> Small finance team managing a high volume of small transactions</div>
+        </div>
+      </div>
+      <div class="mc">
+        <div class="mc-l">Where they differ</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+          <div style="font-size:12px;color:var(--ink2);padding:6px 0;border-bottom:1px solid var(--bdr);"><strong style="color:var(--ink);">Freight &amp; Shipping:</strong> No receipts from carriers. Monthly recurring platform fees. International vendor payments.</div>
+          <div style="font-size:12px;color:var(--ink2);padding:6px 0;border-bottom:1px solid var(--bdr);"><strong style="color:var(--ink);">Last-Mile:</strong> Daily fuel for drivers. WhatsApp is the only viable receipt channel. Per-driver card controls.</div>
+          <div style="font-size:12px;color:var(--ink2);padding:6px 0;"><strong style="color:var(--ink);">Transport &amp; Fleet:</strong> Per-vehicle expense tracking. Sub-wallets by vehicle. Insurance, maintenance, depot utilities.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mg4" style="margin-top:20px;">
+      <div class="mc pu"><div class="mc-l">Mature (full spend)</div><div class="mc-v pu">23</div><div class="mc-s">Avg AED 245K/mo · 8.3 MCCs</div></div>
+      <div class="mc bl"><div class="mc-l">Scaling (growing)</div><div class="mc-v bl">39</div><div class="mc-s">Avg AED 187K/mo · 5.0 MCCs</div></div>
+      <div class="mc li"><div class="mc-l">Early (just started)</div><div class="mc-v" style="color:var(--pu-mid);">25</div><div class="mc-s">Avg AED 39K/mo · 1.7 MCCs</div></div>
+      <div class="mc dark"><div class="mc-l">GTV on table</div><div class="mc-v">AED 7.9M</div><div class="mc-s">Scaling companies' monthly GTV — mostly untapped</div></div>
+    </div>
+  </div>
+
+  <!-- ─── SPENDING ─── -->
+  <div class="section" id="spending">
+    <div class="sec-eye">Spending patterns</div>
+    <h2 class="sec-title">What they spend on — and what they should be spending on</h2>
+    <p class="sec-sub">Mature companies are the benchmark. Early companies show what companies look like when they first join Alaan — barely scratching the surface.</p>
+
+    <div class="mg4">
+      <div class="mc"><div class="mc-l">Overall mean GTV</div><div class="mc-v">AED 164K</div><div class="mc-s">Active companies only</div></div>
+      <div class="mc pu"><div class="mc-l">Overall median GTV</div><div class="mc-v pu">AED 41K</div><div class="mc-s">Mean skewed by 7 high earners</div></div>
+      <div class="mc"><div class="mc-l">Max GTV</div><div class="mc-v">AED 1.7M</div><div class="mc-s">M&M Militzer &amp; Muench · Scaling</div></div>
+      <div class="mc"><div class="mc-l">Companies &lt;10K GTV</div><div class="mc-v">27</div><div class="mc-s">31% of sector barely using Alaan</div></div>
+    </div>
+
+    <div class="rule"></div>
+    <div class="sec-eye" style="margin-top:0;">GTV by maturity — the benchmark gap</div>
+
+    <div class="ladder" style="margin:16px 0;">
+      <div class="rung hi">
+        <span class="rung-label">Mature (23)</span>
+        <div class="rung-bar"><div class="rung-fill" style="width:100%;background:var(--pu);"></div></div>
+        <span class="rung-gtv">AED 245K</span>
+        <span class="rung-meta">mean · 8.3 MCCs avg</span>
+      </div>
+      <div class="rung">
+        <span class="rung-label">Scaling (39)</span>
+        <div class="rung-bar"><div class="rung-fill" style="width:76%;background:var(--pu-mid);"></div></div>
+        <span class="rung-gtv">AED 187K</span>
+        <span class="rung-meta">mean · 5.0 MCCs avg</span>
+      </div>
+      <div class="rung">
+        <span class="rung-label">Scaling median</span>
+        <div class="rung-bar"><div class="rung-fill" style="width:14%;background:var(--li);"></div></div>
+        <span class="rung-gtv">AED 34K</span>
+        <span class="rung-meta">true mid-point of Scaling</span>
+      </div>
+      <div class="rung">
+        <span class="rung-label">Early (25)</span>
+        <div class="rung-bar"><div class="rung-fill" style="width:16%;background:var(--bl);"></div></div>
+        <span class="rung-gtv">AED 39K</span>
+        <span class="rung-meta">mean · 1.7 MCCs avg</span>
+      </div>
+      <div class="rung">
+        <span class="rung-label">Early median</span>
+        <div class="rung-bar"><div class="rung-fill" style="width:2%;background:var(--ink4);"></div></div>
+        <span class="rung-gtv">AED 4.7K</span>
+        <span class="rung-meta">most Early companies barely active</span>
+      </div>
+    </div>
+
+    <div class="callout pu">The mean/median gap tells the real story. Mature companies: mean 245K vs median 215K — relatively tight, genuine broad spend. Early companies: mean 39K vs median 4.7K — a handful of Early companies with decent GTV are pulling the average up. Most Early companies are spending under 5K/month on Alaan. That's one or two categories at most.</div>
+
+    <div class="rule"></div>
+    <div class="sec-eye" style="margin-top:0;">Spend patterns — Mature vs Early side by side</div>
+
+    <div class="spend-compare" style="margin-top:14px;">
+      <div class="sc-col">
+        <span class="sc-head mature">✓ What Mature companies (23) spend on</span>
+        <div class="sc-mcc"><span class="sc-mcc-name">Government</span><div class="sc-mcc-pct-wrap"><div class="sc-mcc-pct" style="width:100%;background:var(--pu);"></div></div><span class="sc-mcc-num">100%</span></div>
+        <div class="sc-mcc"><span class="sc-mcc-name">Telecom</span><div class="sc-mcc-pct-wrap"><div class="sc-mcc-pct" style="width:100%;background:var(--pu);"></div></div><span class="sc-mcc-num">100%</span></div>
+        <div class="sc-mcc"><span class="sc-mcc-name">Utilities</span><div class="sc-mcc-pct-wrap"><div class="sc-mcc-pct" style="width:96%;background:var(--pu);"></div></div><span class="sc-mcc-num">96%</span></div>
+        <div class="sc-mcc"><span class="sc-mcc-name">Fuel</span><div class="sc-mcc-pct-wrap"><div class="sc-mcc-pct" style="width:96%;background:var(--pu);"></div></div><span class="sc-mcc-num">96%</span></div>
+        <div class="sc-mcc"><span class="sc-mcc-name">Consumer Goods</span><div class="sc-mcc-pct-wrap"><div class="sc-mcc-pct" style="width:96%;background:var(--pu);"></div></div><span class="sc-mcc-num">96%</span></div>
+        <div class="sc-mcc"><span class="sc-mcc-name">Tech Goods &amp; Services</span><div class="sc-mcc-pct-wrap"><div class="sc-mcc-pct" style="width:83%;background:var(--pu-mid);"></div></div><span class="sc-mcc-num">83%</span></div>
+        <div class="sc-mcc"><span class="sc-mcc-name">Finance &amp; Insurance</span><div class="sc-mcc-pct-wrap"><div class="sc-mcc-pct" style="width:78%;background:var(--pu-mid);"></div></div><span class="sc-mcc-num">78%</span></div>
+        <div class="sc-mcc"><span class="sc-mcc-name">Professional Services</span><div class="sc-mcc-pct-wrap"><div class="sc-mcc-pct" style="width:78%;background:var(--pu-mid);"></div></div><span class="sc-mcc-num">78%</span></div>
+        <div class="sc-mcc"><span class="sc-mcc-name">Logistics MCC</span><div class="sc-mcc-pct-wrap"><div class="sc-mcc-pct" style="width:74%;background:var(--pu-mid);"></div></div><span class="sc-mcc-num">74%</span></div>
+      </div>
+      <div class="sc-col">
+        <span class="sc-head early">✗ What Early companies (25) currently spend on</span>
+        <div class="sc-mcc"><span class="sc-mcc-name">Government</span><div class="sc-mcc-pct-wrap"><div class="sc-mcc-pct" style="width:64%;background:var(--rd);"></div></div><span class="sc-mcc-num">64%</span></div>
+        <div class="sc-mcc"><span class="sc-mcc-name">Consumer Goods</span><div class="sc-mcc-pct-wrap"><div class="sc-mcc-pct" style="width:32%;background:var(--am);"></div></div><span class="sc-mcc-num">32%</span></div>
+        <div class="sc-mcc"><span class="sc-mcc-name">Fuel</span><div class="sc-mcc-pct-wrap"><div class="sc-mcc-pct" style="width:24%;background:var(--am);"></div></div><span class="sc-mcc-num">24%</span></div>
+        <div class="sc-mcc"><span class="sc-mcc-name">Telecom</span><div class="sc-mcc-pct-wrap"><div class="sc-mcc-pct" style="width:24%;background:var(--am);"></div></div><span class="sc-mcc-num">24%</span></div>
+        <div class="sc-mcc"><span class="sc-mcc-name">Tech Goods</span><div class="sc-mcc-pct-wrap"><div class="sc-mcc-pct" style="width:12%;background:var(--ink4);"></div></div><span class="sc-mcc-num">12%</span></div>
+        <div class="sc-mcc"><span class="sc-mcc-name">Utilities</span><div class="sc-mcc-pct-wrap"><div class="sc-mcc-pct" style="width:4%;background:var(--ink4);"></div></div><span class="sc-mcc-num">4%</span></div>
+        <div class="sc-mcc"><span class="sc-mcc-name">Logistics MCC</span><div class="sc-mcc-pct-wrap"><div class="sc-mcc-pct" style="width:4%;background:var(--ink4);"></div></div><span class="sc-mcc-num">4%</span></div>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bdr);font-size:12px;color:var(--ink3);line-height:1.6;">Early companies are essentially using Alaan for government fees and occasional miscellaneous purchases. That's it. 1.7 MCCs on average. Telecom at 24%, Fuel at 24% — both operationally essential for any logistics company. They're paying these expenses somewhere else.</div>
+      </div>
+    </div>
+
+    <div class="callout rd" style="margin-top:16px;"><strong>The biggest signal:</strong> Logistics MCC is used by 74% of Mature companies but only 4% of Early ones. These are logistics companies. They are physically moving goods for a living — and their own logistics spend isn't going through Alaan. That's not a mystery. It means they have a separate card, bank transfer, or cash float for those costs.</div>
+
+    <div class="rule"></div>
+    <div class="sec-eye" style="margin-top:0;">Biggest opportunity companies — high GTV, still Early/Scaling</div>
+    <div style="background:var(--white);border:1px solid var(--bdr);border-radius:var(--rlg);overflow:hidden;margin-top:14px;">
+      <table class="ptbl">
+        <thead><tr><th>Company</th><th>Status</th><th>Tier</th><th>Avg GTV</th><th>MCCs used</th><th>MCCs missing</th></tr></thead>
+        <tbody>
+          <tr style="background:var(--pu-bg);"><td><strong>M&amp;M Militzer &amp; Muench</strong></td><td><span class="bdg b-bl">Scaling</span></td><td>VIP 1M+</td><td style="font-family:var(--fm);">AED 1,704,290</td><td>4</td><td>6 — incl. Fuel, Logistics, Utilities</td></tr>
+          <tr style="background:var(--pu-bg);"><td><strong>Elite Express Cargo</strong></td><td><span class="bdg b-bl">Scaling</span></td><td>Power 500K-1M</td><td style="font-family:var(--fm);">AED 941,256</td><td>6</td><td>4 — incl. Utilities, Finance, Tech</td></tr>
+          <tr><td>Freight Systems DWC</td><td><span class="bdg b-bl">Scaling</span></td><td>Power 500K-1M</td><td style="font-family:var(--fm);">AED 685,414</td><td>5</td><td>5 — incl. Logistics, Telecom</td></tr>
+          <tr><td>Suhara Logistics</td><td><span class="bdg b-bl">Scaling</span></td><td>Power 500K-1M</td><td style="font-family:var(--fm);">AED 507,171</td><td>4</td><td>6 — incl. Fuel, Logistics, Tech</td></tr>
+          <tr><td>Al Sharqi Shipping</td><td><span class="bdg b-bl">Scaling</span></td><td>High 100K-500K</td><td style="font-family:var(--fm);">AED 478,549</td><td>4</td><td>6 — incl. Fuel, Finance</td></tr>
+          <tr><td>Aratrans Transport</td><td><span class="bdg b-rd">Early</span></td><td>High 100K-500K</td><td style="font-family:var(--fm);">AED 371,826</td><td>3</td><td>7 — nearly all mature MCCs missing</td></tr>
+          <tr><td>Alltrans Freight</td><td><span class="bdg b-rd">Early</span></td><td>High 100K-500K</td><td style="font-family:var(--fm);">AED 166,704</td><td>1</td><td>9 — only using 1 MCC</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ─── PERSONA ─── -->
+  <div class="section" id="persona">
+    <div class="sec-eye">Who we're solving for</div>
+    <h2 class="sec-title">Two personas — both need to be served</h2>
+    <p class="sec-sub">The owner makes the decision. The finance manager lives with the consequences. The product has to work for both.</p>
+
+    <div class="persona-wrap" style="margin-bottom:28px;">
+      <div class="persona-card">
+        <div class="p-head pu">
+          <div class="p-avatar">👨‍💼</div>
+          <div class="p-name">Ahmet / Mohannad</div>
+          <div class="p-role">Owner / Ops Director</div>
+          <div class="p-company">Fleet or transport company · 2–50 vehicles · sole decision maker</div>
+        </div>
+        <div class="p-body">
+          <div class="p-sec">
+            <div class="p-lbl">From KGC recording (May 2026)</div>
+            <div class="p-text">Scaling from 2 → 20 cars. Came to onboarding and configured sub-wallets per driver-vehicle in one session. Fuel + parking + repairs, UAE only, mandatory receipt + memo, approvals to admin. He IS the admin. Wants government fees, training, and IT expenses on Alaan next.</div>
+          </div>
+          <div class="p-sec">
+            <div class="p-lbl">How he thinks</div>
+            <div class="p-text">Knows his fuel bill in AED per vehicle per day. Doesn't have a system to prove it. Has thought about driver cards before but worried about misuse. The MCC lock — fuel only — is what makes him trust it.</div>
+          </div>
+          <div class="p-sec">
+            <div class="p-lbl">What he wants from Alaan</div>
+            <div class="p-text">One card per driver. Fuel only. Daily limit. See every transaction in real time. Set it up once, never think about it again.</div>
+          </div>
+          <div class="p-tags">
+            <span class="bdg b-pu">Sole decision maker</span>
+            <span class="bdg b-li">Moves fast in demo</span>
+            <span class="bdg b-am">MCC lock = trust</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="persona-right">
+        <div class="pday">
+          <div class="pday-title"><span style="font-size:16px;">☀️</span> His Tuesday — before Alaan changes anything</div>
+          <div class="pday-items">
+            <div class="pday-item"><div class="pday-dot" style="background:var(--ink3);"></div>7:30am — hands each driver a cash envelope. 300–500 AED. No standard amount.</div>
+            <div class="pday-item"><div class="pday-dot" style="background:var(--am);"></div>9am — WhatsApp messages from drivers: "fuel 287." "parking 15." "lunch 85." (That last one wasn't approved.)</div>
+            <div class="pday-item"><div class="pday-dot" style="background:var(--rd);"></div>10am — Finance manager types each into Excel. Doesn't know which driver's phone number is which employee name.</div>
+            <div class="pday-item"><div class="pday-dot" style="background:var(--rd);"></div>2pm — Cash float is short by AED 340. Calls two drivers. One doesn't answer. Marks it "unresolved."</div>
+            <div class="pday-item"><div class="pday-dot" style="background:var(--ink3);"></div>End of month — accumulated "unresolved" is now AED 8,400. Owner knows there's leakage. Can't prove where.</div>
+          </div>
+        </div>
+        <div class="pday" style="background:var(--gr-bg);border-color:var(--gr-bdr);">
+          <div class="pday-title"><span style="font-size:16px;">✅</span> His Tuesday — after Alaan cards are live</div>
+          <div class="pday-items">
+            <div class="pday-item"><div class="pday-dot" style="background:var(--gr);"></div>7:30am — drivers start routes. Each has a fuel-only Alaan card, 300 AED daily limit.</div>
+            <div class="pday-item"><div class="pday-dot" style="background:var(--gr);"></div>Fuel spend appears in real time. No WhatsApp messages. No cash to count.</div>
+            <div class="pday-item"><div class="pday-dot" style="background:var(--gr);"></div>Lunch attempt: card declined at the restaurant. Fuel only. Zero misuse.</div>
+            <div class="pday-item"><div class="pday-dot" style="background:var(--gr);"></div>End of month — Alaan shows exact fuel spend per driver per day. Zero reconciliation.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="persona-wrap">
+      <div class="persona-card">
+        <div class="p-head bl">
+          <div class="p-avatar">👩‍💻</div>
+          <div class="p-name">Balpreet / Hannah</div>
+          <div class="p-role">Finance Manager</div>
+          <div class="p-company">Freight or transport company · Zoho or Tally · controls adoption</div>
+        </div>
+        <div class="p-body">
+          <div class="p-sec">
+            <div class="p-lbl">From Jeebly recording (Apr 2026)</div>
+            <div class="p-text">Balpreet at Jeebly: freight transactions don't come with receipts — that's how freight works. But Alaan requires receipts for expense approval. Submissions stall. Month can't close. She's also hitting Zoho double-booking: vendor invoices exported as expense entries alongside payment exports.</div>
+          </div>
+          <div class="p-sec">
+            <div class="p-lbl">How she thinks</div>
+            <div class="p-text">She will not give Alaan full spend until ERP integration works cleanly. She's been burned before — tools that export CSV and say "just import it" still require an hour of manual mapping. She wants data to go directly to GL accounts in Zoho, correctly, without her touching it.</div>
+          </div>
+          <div class="p-sec">
+            <div class="p-lbl">What she wants from Alaan</div>
+            <div class="p-text">Optional receipt path for freight transactions. Bill export (not just expense export). Merchant automation rules to auto-map GL accounts. Zoho integration that doesn't double-book.</div>
+          </div>
+          <div class="p-tags">
+            <span class="bdg b-bl">ERP = adoption gate</span>
+            <span class="bdg b-am">Receipts don't exist in freight</span>
+            <span class="bdg b-rd">Zoho threshold blocking her</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="persona-right">
+        <div class="pday">
+          <div class="pday-title"><span style="font-size:16px;">⚠️</span> Her Tuesday — the broken state (from Jeebly call)</div>
+          <div class="pday-items">
+            <div class="pday-item"><div class="pday-dot" style="background:var(--rd);"></div>Morning — 12 freight transactions from last week need approval. None have receipts — freight carriers don't issue them.</div>
+            <div class="pday-item"><div class="pday-dot" style="background:var(--rd);"></div>Alaan's approval flow requires receipts. Transactions invisible in "awaiting review" tab. She calls Alaan support.</div>
+            <div class="pday-item"><div class="pday-dot" style="background:var(--am);"></div>Workaround found: use "All Expenses" view with date filter to approve without receipts. Non-intuitive.</div>
+            <div class="pday-item"><div class="pday-dot" style="background:var(--rd);"></div>Exports to Zoho — vendor invoices double-booked because export type was set to "expenses" not "bills."</div>
+            <div class="pday-item"><div class="pday-dot" style="background:var(--rd);"></div>Friday — manual GL account mapping for 40 transactions. 2 hours. Every month.</div>
+          </div>
+        </div>
+        <div class="avoma-q" style="margin-top:0;">
+          "Difficulty obtaining invoices or receipts in freight business. Expenses submitted without receipts should appear under 'awaiting your review' tab."
+          <div class="avoma-q-src">Balpreet · Jeebly · Apr 2026 · verbatim from Avoma recording</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── PAIN POINTS ─── -->
+  <div class="section" id="pain">
+    <div class="sec-eye">Pain points · from data + CSM recordings</div>
+    <h2 class="sec-title">What's actually broken — backed by both data and calls</h2>
+
+    <div class="pain-grid">
+
+      <div class="pain-card">
+        <div class="pain-head">
+          <div class="pain-icon">🧾</div>
+          <div>
+            <div class="pain-title">Freight has no receipts — Alaan requires them</div>
+            <div class="pain-source">Jeebly (Apr 2026) · Alpha Star (May 2026) · 2 independent calls</div>
+          </div>
+        </div>
+        <div class="pain-body">Freight transactions — carrier fees, port charges, customs duties — don't generate receipts. It's how the sector works. Alaan's mandatory receipt flow means these expenses sit invisible in the approval queue, the month can't close, and finance managers are forced to use workarounds. Two separate companies hit this independently on separate calls.</div>
+        <div class="pain-quote">"Difficulty obtaining invoices or receipts in freight business. Expenses without receipts should appear under 'awaiting your review' tab." — Jeebly, Apr 2026</div>
+        <div class="pain-data">
+          <div class="pain-stat"><div class="pain-stat-v">2</div><div class="pain-stat-l">Companies hit this independently</div></div>
+          <div class="pain-stat"><div class="pain-stat-v">32</div><div class="pain-stat-l">Freight companies in our base</div></div>
+        </div>
+      </div>
+
+      <div class="pain-card">
+        <div class="pain-head">
+          <div class="pain-icon">🐛</div>
+          <div>
+            <div class="pain-title">Fleet card issuance bug — core use case blocked</div>
+            <div class="pain-source">Gulf Worldwide / Skynet (May 2026)</div>
+          </div>
+        </div>
+        <div class="pain-body">Skynet tried to issue fleet cards to drivers. Invited users don't appear in the employee list — card creation is completely blocked. The platform hangs on the Company section. This company wanted to do exactly what we want them to do. A product bug stopped them. If unresolved, any logistics nudge campaign will fail silently for affected accounts.</div>
+        <div class="pain-quote">"Invited cardholder not appearing under Employees, preventing card issuance — bug suspected." — Gulf Worldwide, May 2026</div>
+        <div class="pain-data">
+          <div class="pain-stat"><div class="pain-stat-v">0</div><div class="pain-stat-l">Active cards at Skynet today</div></div>
+          <div class="pain-stat"><div class="pain-stat-v">45</div><div class="pain-stat-l">Light-tier companies that could hit this</div></div>
+        </div>
+      </div>
+
+      <div class="pain-card">
+        <div class="pain-head">
+          <div class="pain-icon">🔒</div>
+          <div>
+            <div class="pain-title">Zoho 3-card threshold — suppressing card issuance</div>
+            <div class="pain-source">Checkmy Transportation (Feb + May 2026)</div>
+          </div>
+        </div>
+        <div class="pain-body">Checkmy wants Zoho Books integration for bank reconciliation. It requires more than 3 cards — they have exactly 3. They need the integration to justify issuing more cards, but can't get it without more cards first. This policy creates a catch-22 that directly suppresses the card issuance behaviour we're trying to drive.</div>
+        <div class="pain-quote">"Zoho Books integration being a paid service requiring more than 3 cards is a barrier." — Checkmy, Feb 2026</div>
+        <div class="pain-data">
+          <div class="pain-stat"><div class="pain-stat-v">3</div><div class="pain-stat-l">Cards at Checkmy — exactly at threshold</div></div>
+          <div class="pain-stat"><div class="pain-stat-v">21</div><div class="pain-stat-l">Logistics companies on Free plan</div></div>
+        </div>
+      </div>
+
+      <div class="pain-card">
+        <div class="pain-head">
+          <div class="pain-icon">📊</div>
+          <div>
+            <div class="pain-title">Logistics MCC missing from 86% of Early/Scaling companies</div>
+            <div class="pain-source">Ramp-up data · 64 Early/Scaling companies</div>
+          </div>
+        </div>
+        <div class="pain-body">74% of Mature logistics companies spend on the Logistics MCC. Only 4% of Early companies do. These companies are logistics businesses — they pay courier platform fees, freight charges, carrier accounts monthly. That spend is going on bank transfers or a competitor card. It's recurring, predictable, and a perfect autopay candidate.</div>
+        <div class="pain-data">
+          <div class="pain-stat"><div class="pain-stat-v">86%</div><div class="pain-stat-l">Early/Scaling missing Logistics MCC</div></div>
+          <div class="pain-stat"><div class="pain-stat-v">74%</div><div class="pain-stat-l">Mature companies have it</div></div>
+          <div class="pain-stat"><div class="pain-stat-v">50%</div><div class="pain-stat-l">Early/Scaling missing Fuel MCC</div></div>
+        </div>
+      </div>
+
+      <div class="pain-card">
+        <div class="pain-head">
+          <div class="pain-icon">💱</div>
+          <div>
+            <div class="pain-title">USD vendor payments on bank transfer at $13.5/transaction</div>
+            <div class="pain-source">Checkmy Transportation (Feb 2026)</div>
+          </div>
+        </div>
+        <div class="pain-body">Mohannad at Checkmy pays vendors in Taiwan, UK, and KSA in USD via bank transfer — $13.5 per transaction. He's expressed interest in Superpay and Diva integration to reduce this. The spend exists; it's just not on Alaan. International vendor payments are a direct GTV expansion opportunity sitting idle.</div>
+        <div class="pain-quote">"Vendor payments are processed in USD to Taiwan, UK, KSA with a bank fee of $13.5 per transfer." — Checkmy, Feb 2026</div>
+        <div class="pain-data">
+          <div class="pain-stat"><div class="pain-stat-v">$13.5</div><div class="pain-stat-l">Per bank transfer fee</div></div>
+          <div class="pain-stat"><div class="pain-stat-v">3.68%</div><div class="pain-stat-l">FX fee on starter plan</div></div>
+        </div>
+      </div>
+
+      <div class="pain-card">
+        <div class="pain-head">
+          <div class="pain-icon">🗂️</div>
+          <div>
+            <div class="pain-title">Zoho double-booking + manual GL mapping every month</div>
+            <div class="pain-source">Jeebly (Apr 2026)</div>
+          </div>
+        </div>
+        <div class="pain-body">Vendor invoices uploaded as expense entries alongside payment exports = double booking in Zoho. The bill vs expense export toggle wasn't configured. Now fixed — but the underlying issue remains: without merchant automation rules, Balpreet manually maps 40 transactions to GL accounts every single month. Two hours. Every month.</div>
+        <div class="pain-quote">"Double booking in Zoho occurred because vendor invoices were uploaded as expense entries alongside payment exports." — Jeebly, Apr 2026</div>
+        <div class="pain-data">
+          <div class="pain-stat"><div class="pain-stat-v">~2h</div><div class="pain-stat-l">Monthly manual GL mapping time</div></div>
+          <div class="pain-stat"><div class="pain-stat-v">40+</div><div class="pain-stat-l">Transactions mapped manually/month</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── SOLUTIONS ─── -->
+  <div class="section" id="solutions">
+    <div class="sec-eye">Proposed solutions + user flows</div>
+    <h2 class="sec-title">What to build and how it works</h2>
+    <p class="sec-sub">Four interventions. Each one directly addresses a pain from the data or recordings above.</p>
+
+    <!-- S1: CARD TEMPLATES -->
+    <div class="solution-card">
+      <div class="sol-head">
+        <div>
+          <div class="sol-title">1 — MCC-locked card templates <span class="bdg b-rd p0" style="margin-left:8px;">P0</span></div>
+          <div class="sol-sub">For: Ahmet persona · Fleet owners who want to issue driver cards but face a blank form</div>
+        </div>
+        <span class="bdg b-gr">Proven at KGC · 1 call to configure</span>
+      </div>
+      <div class="sol-body">
+        <div class="sol-grid">
+          <div>
+            <div class="sol-lbl">The problem it solves</div>
+            <div style="font-size:12.5px;color:var(--ink3);line-height:1.65;margin-bottom:14px;">Card creation form is a blank canvas — 7 decisions (name, user, wallet, limit type, MCCs, country, amount) before a card exists. An owner who just wants "fuel card for driver" abandons it. KGC configured this in one onboarding call only because a CSM walked him through it.</div>
+            <div class="sol-lbl">The solution</div>
+            <div style="font-size:12.5px;color:var(--ink3);line-height:1.65;margin-bottom:14px;">Template picker at the top of card creation. Sector-aware — logistics companies see logistics templates first. One click pre-fills everything. Owner picks the template, assigns to employee, confirms. Done.</div>
+            <div class="sol-lbl">Templates to ship at launch</div>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+              <div style="background:var(--pu-bg);border-radius:var(--r);padding:9px 12px;font-size:12px;color:var(--ink2);"><strong>⛽ Driver fuel card</strong> — Fuel MCC only · 300 AED daily · physical card</div>
+              <div style="background:var(--bg);border-radius:var(--r);padding:9px 12px;font-size:12px;color:var(--ink2);">📦 Logistics &amp; freight card — courier/logistics MCCs · ops team</div>
+              <div style="background:var(--bg);border-radius:var(--r);padding:9px 12px;font-size:12px;color:var(--ink2);">📡 Driver comms card — Telecom only · driver SIM plans · monthly</div>
+              <div style="background:var(--bg);border-radius:var(--r);padding:9px 12px;font-size:12px;color:var(--ink2);">🏭 Depot utilities card — Utilities MCC · DEWA/SEWA</div>
+            </div>
+          </div>
+          <div>
+            <div class="sol-lbl">User flow — owner issues a driver fuel card</div>
+            <div class="flow-steps">
+              <div class="fstep"><div class="fbox"><div class="fbox-n">Entry</div><div class="fbox-t">Issue card</div><div class="fbox-s">Admin clicks +</div></div></div>
+              <div class="farr">→</div>
+              <div class="fstep"><div class="fbox hi"><div class="fbox-n">Step 1</div><div class="fbox-t">Pick template</div><div class="fbox-s">⛽ Fuel card for driver</div></div></div>
+              <div class="farr">→</div>
+              <div class="fstep"><div class="fbox hi"><div class="fbox-n">Step 2</div><div class="fbox-t">Assign to driver</div><div class="fbox-s">Select employee</div></div></div>
+              <div class="farr">→</div>
+              <div class="fstep"><div class="fbox"><div class="fbox-n">Confirm</div><div class="fbox-t">Review + issue</div><div class="fbox-s">Pre-filled, editable</div></div></div>
+              <div class="farr">→</div>
+              <div class="fstep"><div class="fbox"><div class="fbox-n">Done</div><div class="fbox-t">Card live</div><div class="fbox-s">WhatsApp shown</div></div></div>
+            </div>
+            <div class="sol-lbl" style="margin-top:14px;">Engineering</div>
+            <div style="font-size:12px;color:var(--ink3);line-height:1.65;"><code style="background:var(--bg);padding:2px 6px;border-radius:4px;font-family:var(--fm);">card_templates</code> table with sector_tag, mcc_codes[], daily_limit, is_virtual. <code style="background:var(--bg);padding:2px 6px;border-radius:4px;font-family:var(--fm);">GET /v1/card-templates?sector=logistics</code>. Pre-fill layer on card creation screen — no backend changes to card creation itself. Track <code style="background:var(--bg);padding:2px 6px;border-radius:4px;font-family:var(--fm);">template_used</code> boolean on card create event. <strong>Effort: 3d BE + 3d FE.</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S2: RECEIPT FIX -->
+    <div class="solution-card">
+      <div class="sol-head">
+        <div>
+          <div class="sol-title">2 — Optional receipt path for freight <span class="bdg b-rd p0" style="margin-left:8px;">P0</span></div>
+          <div class="sol-sub">For: Balpreet persona · Freight companies where receipts physically don't exist</div>
+        </div>
+        <span class="bdg b-am">Blocks 32 freight companies today</span>
+      </div>
+      <div class="sol-body">
+        <div class="sol-grid">
+          <div>
+            <div class="sol-lbl">The problem it solves</div>
+            <div style="font-size:12.5px;color:var(--ink3);line-height:1.65;margin-bottom:14px;">Jeebly and Alpha Star both hit this independently. Freight carriers don't issue receipts — it's a sector norm. Making receipt submission mandatory for approval workflow means freight expenses permanently stall. Two companies confirmed. Likely affects the majority of the 32 freight companies in our base.</div>
+            <div class="sol-lbl">The solution</div>
+            <div style="font-size:12.5px;color:var(--ink3);line-height:1.65;">Add a "No receipt available" flag on expense submission. Finance manager selects reason (carrier doesn't issue receipts / receipt lost / etc.). Expense moves to "awaiting review" normally. Approver can see it and act. No change to companies that do submit receipts — purely additive.</div>
+          </div>
+          <div>
+            <div class="sol-lbl">User flow — freight expense without receipt</div>
+            <div class="flow-steps">
+              <div class="fstep"><div class="fbox"><div class="fbox-n">Trigger</div><div class="fbox-t">Transaction made</div><div class="fbox-s">No receipt exists</div></div></div>
+              <div class="farr">→</div>
+              <div class="fstep"><div class="fbox hi"><div class="fbox-n">Step 1</div><div class="fbox-t">Flag: no receipt</div><div class="fbox-s">Select reason</div></div></div>
+              <div class="farr">→</div>
+              <div class="fstep"><div class="fbox"><div class="fbox-n">Step 2</div><div class="fbox-t">Awaiting review</div><div class="fbox-s">Visible to approver</div></div></div>
+              <div class="farr">→</div>
+              <div class="fstep"><div class="fbox"><div class="fbox-n">Approve</div><div class="fbox-t">Manager approves</div><div class="fbox-s">Reason logged</div></div></div>
+              <div class="farr">→</div>
+              <div class="fstep"><div class="fbox"><div class="fbox-n">Export</div><div class="fbox-t">Push to Zoho</div><div class="fbox-s">As bill or expense</div></div></div>
+            </div>
+            <div class="sol-lbl" style="margin-top:14px;">Engineering</div>
+            <div style="font-size:12px;color:var(--ink3);line-height:1.65;">Add <code style="background:var(--bg);padding:2px 6px;border-radius:4px;font-family:var(--fm);">no_receipt_reason</code> enum field to expense submissions. Update approval queue to show no-receipt expenses. Add reason label in expense view and Zoho export. <strong>Effort: 2d BE + 1d FE.</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S3: NUDGE -->
+    <div class="solution-card">
+      <div class="sol-head">
+        <div>
+          <div class="sol-title">3 — Peer benchmark nudge with card CTA <span class="bdg b-rd p0" style="margin-left:8px;">P0</span></div>
+          <div class="sol-sub">For: 64 Early/Scaling companies with 0 or 1 active cards</div>
+        </div>
+        <span class="bdg b-bl">Fires after templates are live</span>
+      </div>
+      <div class="sol-body">
+        <div class="sol-grid">
+          <div>
+            <div class="sol-lbl">The nudge — logistics version</div>
+            <div style="border:1px solid var(--pu-bdr);border-radius:var(--r);padding:14px 16px;background:var(--pu-bg);margin-bottom:12px;">
+              <div style="font-size:16px;margin-bottom:8px;">⛽</div>
+              <div style="font-size:13px;font-weight:500;color:var(--ink);margin-bottom:6px;">Your fleet refuels daily — but it's not on Alaan</div>
+              <div style="font-size:12px;color:var(--ink3);margin-bottom:10px;">Logistics companies like yours typically spend AED 41,000/month with Alaan. You're at AED [X]. Most of the gap is fuel and freight costs — expenses you're already paying, just not through Alaan.</div>
+              <div style="background:var(--white);border-radius:6px;padding:9px 12px;margin-bottom:10px;">
+                <div style="font-size:9px;font-family:var(--fm);text-transform:uppercase;letter-spacing:.08em;color:var(--ink4);margin-bottom:3px;">Sector median (Logistics)</div>
+                <div style="font-size:18px;font-weight:500;color:var(--pu);">AED 41,000 / month</div>
+                <div style="font-size:11px;color:var(--ink3);">You're at [X]% of your sector benchmark</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <div style="flex:1;background:var(--pu);color:#fff;font-size:12px;font-weight:500;padding:8px;border-radius:6px;text-align:center;">Set up driver fuel card →</div>
+                <div style="padding:8px 12px;border:1px solid var(--bdr);border-radius:6px;font-size:12px;color:var(--ink3);">Later</div>
+              </div>
+            </div>
+            <div class="sol-lbl">Trigger conditions</div>
+            <div style="font-size:12px;color:var(--ink3);">Sector = Logistics · active_cards &lt; 3 · essential MCC (Fuel or Logistics) missing · nudge not sent in last 30 days. Channel: in-app D0 → WhatsApp D+3 → email D+7.</div>
+          </div>
+          <div>
+            <div class="sol-lbl">Who gets nudged — target list</div>
+            <div style="font-size:12px;color:var(--ink3);margin-bottom:10px;">64 Early/Scaling logistics companies. Prioritised by GTV (highest value first) to validate learning on highest-impact accounts before scaling.</div>
+            <div class="bar-rows">
+              <div class="br-row"><span class="br-label">Scaling, High+ tier (priority)</span><div class="br-wrap"><div class="br-fill" style="width:100%;background:var(--pu);"></div></div><span class="br-val">18</span></div>
+              <div class="br-row"><span class="br-label">Scaling, Moderate/Light tier</span><div class="br-wrap"><div class="br-fill" style="width:64%;background:var(--pu-mid);"></div></div><span class="br-val">21</span></div>
+              <div class="br-row"><span class="br-label">Early, High+ tier</span><div class="br-wrap"><div class="br-fill" style="width:36%;background:var(--bl);"></div></div><span class="br-val">13</span></div>
+              <div class="br-row"><span class="br-label">Early, Light tier</span><div class="br-wrap"><div class="br-fill" style="width:33%;background:var(--li);"></div></div><span class="br-val">12</span></div>
+            </div>
+            <div class="sol-lbl" style="margin-top:14px;">Success gate</div>
+            <div style="font-size:12px;color:var(--ink3);">≥ 15% card setup rate within 7 days of nudge. If &lt;10%: pause and diagnose before scaling to Corporate Services. If ≥ 20%: greenlight immediately.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S4: AUTOPAY -->
+    <div class="solution-card">
+      <div class="sol-head">
+        <div>
+          <div class="sol-title">4 — Autopay for recurring vendor spend <span class="bdg b-am" style="margin-left:8px;">P1</span></div>
+          <div class="sol-sub">For: recurring logistics spend that's predictable and currently on bank transfer</div>
+        </div>
+        <span class="bdg b-bl">Ships after card templates validated</span>
+      </div>
+      <div class="sol-body">
+        <div class="sol-grid">
+          <div>
+            <div class="sol-lbl">Start with Etisalat/du telecom bill</div>
+            <div style="font-size:12.5px;color:var(--ink3);line-height:1.65;margin-bottom:14px;">100% of Mature logistics companies have Telecom MCC. Every logistics company has driver SIM cards — monthly, fixed amount, same vendor. Easiest autopay to validate: amounts don't change, vendor is always the same. Then replicate for DEWA (utilities) and carrier platform fees.</div>
+            <div class="sol-lbl">3-step setup flow</div>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+              <div style="background:var(--bg);border-radius:var(--r);padding:9px 12px;font-size:12px;color:var(--ink2);">1. Pick vendor — Etisalat / du / DEWA / SEWA / Aramex / FedEx UAE</div>
+              <div style="background:var(--bg);border-radius:var(--r);padding:9px 12px;font-size:12px;color:var(--ink2);">2. Enter account number + confirm monthly amount</div>
+              <div style="background:var(--pu-bg);border-radius:var(--r);padding:9px 12px;font-size:12px;color:var(--ink2);">3. Enable autopay → debit on same date monthly</div>
+            </div>
+          </div>
+          <div>
+            <div class="sol-lbl">Opportunity sizing</div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+              <div class="mc li"><div class="mc-l">Telecom (Etisalat/du)</div><div class="mc-v" style="color:var(--pu-mid);font-size:18px;">100% mature</div><div class="mc-s">Every logistics company has this. Same vendor every month.</div></div>
+              <div class="mc"><div class="mc-l">Utilities (DEWA)</div><div class="mc-v" style="font-size:18px;">96% mature</div><div class="mc-s">Warehouse/depot electricity. Monthly fixed.</div></div>
+              <div class="mc"><div class="mc-l">Carrier platforms</div><div class="mc-v" style="font-size:18px;">$13.5/transfer</div><div class="mc-s">Currently bank transfer. Aramex, FedEx, DHL account fees.</div></div>
+            </div>
+            <div class="sol-lbl" style="margin-top:12px;">Engineering</div>
+            <div style="font-size:12px;color:var(--ink3);"><code style="background:var(--bg);padding:2px 6px;border-radius:4px;font-family:var(--fm);">vendor_autopays</code> table. Hardcoded vendor list V1. Cron scheduler on next_debit_date. <strong>Effort: 3d BE + 2d FE.</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── PRIORITIES ─── -->
+  <div class="section" id="priorities">
+    <div class="sec-eye">What to build · in order</div>
+    <h2 class="sec-title">P0 / P1 — lowest hanging fruit first</h2>
+    <p class="sec-sub">Sequenced by: unblocks the most companies, least engineering effort, fastest to validate.</p>
+
+    <div style="background:var(--white);border:1px solid var(--bdr);border-radius:var(--rlg);overflow:hidden;margin-bottom:20px;">
+      <table class="ptbl">
+        <thead>
+          <tr>
+            <th style="width:50px;">Priority</th>
+            <th>What to build</th>
+            <th>Who it's for</th>
+            <th>Why this order</th>
+            <th>Companies affected</th>
+            <th>Effort</th>
+            <th>Owner</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="p-chip p0">P0</span></td>
+            <td><strong>Fix fleet card issuance bug</strong><br><span style="font-size:11px;color:var(--ink4);">Invited users not appearing as employees</span></td>
+            <td>Gulf Worldwide / any fleet company hitting this</td>
+            <td>A bug is blocking the exact behaviour we want. Any campaign before this fix will produce failed attempts with no visibility.</td>
+            <td>Confirmed: 1. Likely more.</td>
+            <td>1–2d</td>
+            <td>Engineering</td>
+          </tr>
+          <tr>
+            <td><span class="p-chip p0">P0</span></td>
+            <td><strong>Card templates</strong><br><span style="font-size:11px;color:var(--ink4);">Sector-aware pre-fill on card creation</span></td>
+            <td>Ahmet persona — fleet owners who want driver cards but face blank form</td>
+            <td>Removes the #1 friction in card issuance. No backend changes to card creation. Prerequisite for the nudge campaign — the nudge CTA must lead somewhere useful.</td>
+            <td>64 Early/Scaling logistics companies</td>
+            <td>6d</td>
+            <td>Sitanshu + Akarsh</td>
+          </tr>
+          <tr>
+            <td><span class="p-chip p0">P0</span></td>
+            <td><strong>Optional receipt path</strong><br><span style="font-size:11px;color:var(--ink4);">"No receipt available" flag on expense submission</span></td>
+            <td>Balpreet persona — freight companies where receipts don't exist</td>
+            <td>Two companies confirmed independently. Blocks entire approval workflow for 32 freight companies. Fast to build. Purely additive — doesn't change anything for companies that do submit receipts.</td>
+            <td>Jeebly, Alpha Star + ~30 freight companies</td>
+            <td>3d</td>
+            <td>Sitanshu</td>
+          </tr>
+          <tr>
+            <td><span class="p-chip p0">P0</span></td>
+            <td><strong>Peer benchmark nudge</strong><br><span style="font-size:11px;color:var(--ink4);">In-app + WhatsApp D+3 + email D+7</span></td>
+            <td>64 Early/Scaling logistics companies with 0/1 cards</td>
+            <td>Launch only after templates are live. The nudge routes to the template — without templates, the CTA leads to a blank form and drops off. Gate: ≥15% card setup rate before scaling to Corp Services.</td>
+            <td>64 companies · wave 1</td>
+            <td>3d</td>
+            <td>Amitosh + Raj</td>
+          </tr>
+          <tr>
+            <td><span class="p-chip p1">P1</span></td>
+            <td><strong>Lower Zoho card threshold</strong><br><span style="font-size:11px;color:var(--ink4);">Or remove it for logistics companies</span></td>
+            <td>Mohannad persona — Checkmy and others stuck at exactly 3 cards</td>
+            <td>Policy change, not a build. Suppressing card issuance in the exact segment we're targeting. Needs a business case to ops/product leadership.</td>
+            <td>Checkmy + any company at threshold</td>
+            <td>0d (policy)</td>
+            <td>Raj → leadership</td>
+          </tr>
+          <tr>
+            <td><span class="p-chip p1">P1</span></td>
+            <td><strong>Merchant automation rules (surfaced)</strong><br><span style="font-size:11px;color:var(--ink4);">Auto-map transactions to GL accounts — exists, not discovered</span></td>
+            <td>Balpreet persona — 2 hours of manual GL mapping every month</td>
+            <td>Feature already exists. Needs to be surface-prominent in Zoho/QuickBooks onboarding. Not a build — a UX placement and CSM education task.</td>
+            <td>Jeebly + any Zoho/QBO user</td>
+            <td>1d (UX)</td>
+            <td>Akarsh + Mathew</td>
+          </tr>
+          <tr>
+            <td><span class="p-chip p1">P1</span></td>
+            <td><strong>Autopay — Etisalat/du telecom</strong><br><span style="font-size:11px;color:var(--ink4);">Driver SIM plans · monthly · same vendor</span></td>
+            <td>All logistics companies with active cards</td>
+            <td>Highest confidence recurring spend. 100% of Mature companies have Telecom MCC. Ships after templates validated. Replicate for DEWA then carrier platforms.</td>
+            <td>64 companies · after card issuance drive</td>
+            <td>5d</td>
+            <td>Sitanshu + Akarsh</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout pu"><strong>The critical path:</strong> Fix the bug → Ship templates → Launch nudge → Measure. Autopay and the Zoho policy change run in parallel. Do not launch the nudge campaign before templates are live — the CTA will lead to a blank card form and the conversion rate will mislead you into thinking the hypothesis is wrong.</div>
+
+    <div class="mg3" style="margin-top:20px;">
+      <div class="mc dark">
+        <div class="mc-l">GTV unlock if 200 companies → 3+ cards</div>
+        <div class="mc-v">AED 6.2M</div>
+        <div class="mc-s">Additional monthly GTV at 31K avg uplift per company</div>
+      </div>
+      <div class="mc pu">
+        <div class="mc-l">Target card setup rate (W3 gate)</div>
+        <div class="mc-v pu">≥ 15%</div>
+        <div class="mc-s">Of 64 nudged logistics companies within 7 days</div>
+      </div>
+      <div class="mc">
+        <div class="mc-l">P0 build total</div>
+        <div class="mc-v">~12d</div>
+        <div class="mc-s">Bug fix + templates + receipt path + nudge</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-l">Alaan · Logistics Sector Deep-Dive · May 2026</div>
+    <div class="footer-r">87 companies · AED 13.6M GTV · Data + 5 Avoma recordings</div>
+  </div>
+</footer>
+
+<script>
+function goTo(id){
+  document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('.ntab').forEach(b=>b.classList.remove('on'));
+  event.target.classList.add('on');
+}
+</script>
+</body>
+</html>
